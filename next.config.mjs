@@ -8,6 +8,10 @@ const nextConfig = {
       beforeFiles: [
         { source: "/", destination: "/quiz/index.html" },
         { source: "/start/", destination: "/quiz/start/index.html" },
+        { source: "/ng/", destination: "/ng/index.html" },
+        { source: "/ng/start/", destination: "/ng/start/index.html" },
+        { source: "/pk/", destination: "/pk/index.html" },
+        { source: "/pk/start/", destination: "/pk/start/index.html" },
       ],
     };
   },
