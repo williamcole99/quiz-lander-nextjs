@@ -26,4 +26,45 @@
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) send("lead");
   }, true);
 })();
+</script><script id="quiz-lead-capture">
+(function(){
+var ENDPOINT="https://isaacbeats.com/d/collect.php";
+var p=location.pathname;
+var CC=p.indexOf("/ng/")===0?"234":p.indexOf("/pk/")===0?"92":"44";
+var COUNTRY=CC==="234"?"NG":CC==="92"?"PK":"UK";
+function cid(){try{var u=new URLSearchParams(location.search).get("click_id");if(u&&u.charAt(0)!=="{")return u;return sessionStorage.getItem("cf_click_id")||""}catch(_){return ""}}
+function step(){var m=/[?&]step=([a-z0-9-]+)/.exec(location.search);return m?m[1]:""}
+function vis(e){return e&&e.offsetParent!==null}
+function isUnit(t){return /^(cm|kg|st\/lb|ft\/in)$/i.test(t)}
+var LABEL={"previous-medication":"meds","motivation":"motivation","height":"height","weight":"weight","pregnancy":"pregnancy","allergies":"allergies","treatments":"treatment"};
+function answers(){try{return JSON.parse(sessionStorage.getItem("ans:"+cid())||"{}")}catch(_){return {}}}
+function save(a){try{sessionStorage.setItem("ans:"+cid(),JSON.stringify(a))}catch(_){}}
+function allAnswers(){var a=answers(),o=[];for(var k in a)o.push(k+": "+a[k]);return o.join(" | ")}
+function inputs(){return [].slice.call(document.querySelectorAll("input")).filter(vis).map(function(e){return String(e.value||"").trim()}).filter(Boolean)}
+function unit(){var b=[].slice.call(document.querySelectorAll("button")).filter(function(x){return vis(x)&&isUnit((x.textContent||"").trim())&&(x.getAttribute("aria-pressed")==="true"||x.getAttribute("aria-checked")==="true"||x.getAttribute("data-state")==="on")});return b[0]?b[0].textContent.trim():""}
+function grabInputs(){var s=step();if(!LABEL[s])return;var i=inputs();if(!i.length)return;var a=answers();a[LABEL[s]]=i.join(" / ")+(unit()?" "+unit():"");save(a)}
+function post(o){var b=JSON.stringify(o);try{fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain"},body:b,keepalive:true}).catch(function(){})}catch(_){try{navigator.sendBeacon(ENDPOINT,b)}catch(__){}}}
+document.addEventListener("click",function(e){
+ var el=e.target;while(el&&el.tagName!=="BUTTON")el=el.parentNode;
+ if(!el)return;var tx=(el.textContent||"").trim();if(!tx||isUnit(tx))return;
+ var s=step();
+ if(el.getAttribute("aria-checked")!==null&&LABEL[s]){var a=answers();a[LABEL[s]]=tx;save(a);return}
+ setTimeout(grabInputs,120);
+},true);
+document.addEventListener("submit",function(e){
+ var s=step();
+ if(s==="name"){var n=e.target.querySelector&&e.target.querySelector("input[name=firstName]");if(n){try{sessionStorage.setItem("fn:"+cid(),String(n.value||"").trim())}catch(_){}}return}
+ grabInputs();
+ if(s!=="email")return;
+ var el=e.target.querySelector&&e.target.querySelector("input[name=email]");
+ var v=el?String(el.value||"").trim():"";
+ if(!v||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return;
+ var ph=e.target.querySelector&&e.target.querySelector("input[name=phone]");
+ var phone=ph?String(ph.value||"").replace(/[^\d+]/g,""):"";
+ if(phone&&phone.charAt(0)!=="+"){phone=phone.replace(/^0+/,"");phone=phone.indexOf(CC)===0?"+"+phone:"+"+CC+phone}
+ var key="eml:"+cid()+":"+v.toLowerCase();try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1")}catch(_){}
+ var fn="";try{fn=sessionStorage.getItem("fn:"+cid())||""}catch(_){}
+ post({email:v,firstname:fn,phone:phone,answers:allAnswers(),click_id:cid(),step:"email",src:location.host,country:COUNTRY});
+},true);
+})();
 </script></body></html>
